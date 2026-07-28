@@ -1,14 +1,12 @@
 use std::ffi::c_int;
 
-use libc;
+use libc::{LOG_ERR, LOG_INFO};
 
 use crate::ffi::{pam, types};
 use crate::filter;
 use crate::item;
 use crate::log;
 use crate::parser;
-
-use libc::{LOG_ERR, LOG_INFO};
 
 use filter::{Filter, FilterIp, FilterUser};
 use log::pam_syslog;
