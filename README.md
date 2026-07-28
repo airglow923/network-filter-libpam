@@ -2,6 +2,48 @@
 
 Network filtering PAM for Linux
 
+## Usage
+
+Modify [PAM](https://www.man7.org/linux/man-pages/man5/pam.d.5.html) configuration.
+
+### Available options
+
+```
+--ip-allow
+    Allow IPs. comma-separated.
+
+    Support normal IPv4, IPv4 with subnet, and IPv4 range separated by '-'.
+
+--user-allow
+    Allow users. comma-separated.
+
+--domain-allow
+    Allow FQDNs. comma-separated.
+
+    Conduct forward DNS lookup to find IPs associated with specified domains and
+    create IP allowlist accordingly.
+```
+
+### Examples
+
+Allow localhost only
+
+```
+auth required pam_network_filter.so --ip-allow 127.0.0.1
+```
+
+Allow username `john` only
+
+```
+auth required pam_network_filter.so --user-allow john
+```
+
+Allow connections from `google.com`
+
+```
+auth required pam_network_filter.so --domain-allow google.com
+```
+
 ## Todo
 
 - [x] IP filtering
