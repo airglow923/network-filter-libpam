@@ -1,11 +1,14 @@
 use std::collections::HashSet;
 use std::marker::Sized;
-use std::net::Ipv4Addr;
+use std::net::{IpAddr, Ipv4Addr};
 
 use anyhow::{Result, bail};
 
+use crate::domain;
 use crate::network;
 use crate::pattern;
+
+use domain::AiFamily;
 
 pub trait Filter {
     type Value: ?Sized;
@@ -22,11 +25,6 @@ pub struct FilterIp {
 #[derive(Debug, Default)]
 pub struct FilterUser {
     users: HashSet<String>,
-}
-
-#[derive(Debug, Default)]
-pub struct FilterDomain {
-    domains: HashSet<String>,
 }
 
 impl Filter for FilterIp {
@@ -82,31 +80,13 @@ impl Filter for FilterUser {
     }
 }
 
-impl Filter for FilterDomain {
-    type Value = str;
-
-    fn contains(&self, domain: &str) -> bool {
-        self.domains.contains(domain)
-    }
-
-    fn is_empty(&self) -> bool {
-        self.domains.is_empty()
-    }
-}
-
-pub fn filter_from_ips(ips: Vec<String>) -> Result<FilterIp> {
-    let list_ipv4 = network::create_list_ipv4(ips)?;
-
-    Ok(FilterIp { list_ipv4 })
-}
-
-pub fn filter_from_users(users: Vec<String>) -> Result<FilterUser> {
+pub fn filter_from_users(users: &Vec<String>) -> Result<FilterUser> {
     let mut filter = FilterUser::default();
     let pat_username = pattern::pat_username();
 
     for user in users {
         if pat_username.is_match(&user)? {
-            filter.users.insert(user);
+            filter.users.insert(user.to_string());
         } else {
             bail!("'{}' wrong username syntax", user);
         }
@@ -115,17 +95,26 @@ pub fn filter_from_users(users: Vec<String>) -> Result<FilterUser> {
     Ok(filter)
 }
 
-pub fn filter_from_domains(domains: Vec<String>) -> Result<FilterDomain> {
-    let mut filter = FilterDomain::default();
+pub fn filter_from_hosts(ips: &Vec<String>, domains: &Vec<String>) -> Result<FilterIp> {
+    let mut list_ipv4 = network::create_list_ipv4(&ips)?;
     let pat_fqdn = pattern::pat_fqdn();
 
     for domain in domains {
-        if pat_fqdn.is_match(&domain)? {
-            filter.domains.insert(domain);
-        } else {
+        if !pat_fqdn.is_match(&domain)? {
             bail!("'{}' wrong domain syntax", domain);
         }
     }
 
-    Ok(filter)
+    let lookups = domain::get_ips_from_domains(&domains, &AiFamily::AF_INET)?;
+
+    for (domain, lookup) in lookups {
+        for ip in lookup {
+            let IpAddr::V4(ipv4) = ip else {
+                bail!("domain '{}' does not belong to IPv4", domain);
+            };
+            list_ipv4.ips.insert(ipv4.to_bits());
+        }
+    }
+
+    Ok(FilterIp { list_ipv4 })
 }

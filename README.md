@@ -6,8 +6,8 @@ Network filtering PAM for Linux
 
 - [x] IP filtering
     - [x] Allowlist
-- [ ] Domain filtering
-    - [ ] Allowlist
+- [x] Domain filtering
+    - [x] Allowlist
 - [ ] MAC filtering
     - [ ] Allowlist
 - [ ] Port filtering

@@ -1,19 +1,19 @@
 use std::ffi::{c_char, c_int};
+use std::ptr::null_mut;
 
-use libc;
+use libc::{self, addrinfo, sockaddr, socklen_t};
 
 pub struct AddrinfoBuilder {
     ai_flags: c_int,
     ai_family: c_int,
     ai_socktype: c_int,
     ai_protocol: c_int,
-    ai_addrlen: libc::socklen_t,
-    ai_addr: *mut libc::sockaddr,
+    ai_addrlen: socklen_t,
+    ai_addr: *mut sockaddr,
     ai_canonname: *mut c_char,
-    ai_next: *mut libc::addrinfo,
+    ai_next: *mut addrinfo,
 }
 
-#[allow(dead_code)]
 impl AddrinfoBuilder {
     #[must_use]
     pub const fn new() -> Self {
@@ -23,63 +23,39 @@ impl AddrinfoBuilder {
             ai_socktype: 0,
             ai_protocol: 0,
             ai_addrlen: 0,
-            ai_addr: std::ptr::null_mut(),
-            ai_canonname: std::ptr::null_mut(),
-            ai_next: std::ptr::null_mut(),
+            ai_addr: null_mut(),
+            ai_canonname: null_mut(),
+            ai_next: null_mut(),
         }
     }
 
-    #[must_use]
+    #[allow(dead_code)]
     pub fn flags(mut self, flags: c_int) -> AddrinfoBuilder {
         self.ai_flags = flags;
         self
     }
 
-    #[must_use]
+    #[allow(dead_code)]
     pub fn family(mut self, family: c_int) -> AddrinfoBuilder {
         self.ai_family = family;
         self
     }
 
-    #[must_use]
+    #[allow(dead_code)]
     pub fn socktype(mut self, socktype: c_int) -> AddrinfoBuilder {
         self.ai_socktype = socktype;
         self
     }
 
-    #[must_use]
+    #[allow(dead_code)]
     pub fn protocol(mut self, protocol: c_int) -> AddrinfoBuilder {
         self.ai_protocol = protocol;
         self
     }
 
     #[must_use]
-    pub fn addrlen(mut self, addrlen: libc::socklen_t) -> AddrinfoBuilder {
-        self.ai_addrlen = addrlen;
-        self
-    }
-
-    #[must_use]
-    pub fn addr(mut self, addr: *mut libc::sockaddr) -> AddrinfoBuilder {
-        self.ai_addr = addr;
-        self
-    }
-
-    #[must_use]
-    pub fn canonname(mut self, cannoname: *mut c_char) -> AddrinfoBuilder {
-        self.ai_canonname = cannoname;
-        self
-    }
-
-    #[must_use]
-    pub fn next(mut self, next: *mut libc::addrinfo) -> AddrinfoBuilder {
-        self.ai_next = next;
-        self
-    }
-
-    #[must_use]
-    pub fn build(self) -> libc::addrinfo {
-        libc::addrinfo {
+    pub fn build(self) -> addrinfo {
+        addrinfo {
             ai_flags: self.ai_flags,
             ai_family: self.ai_family,
             ai_socktype: self.ai_socktype,

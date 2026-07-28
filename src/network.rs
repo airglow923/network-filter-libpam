@@ -6,14 +6,16 @@ use roaring::RoaringBitmap;
 
 use crate::pattern;
 
-#[allow(dead_code)]
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd)]
 enum Pattern {
     Ipv4Addr,
+    #[allow(dead_code)]
     Ipv6Addr,
     Ipv4Net,
+    #[allow(dead_code)]
     Ipv6Net,
     Ipv4Range,
+    #[allow(dead_code)]
     Ipv6Range,
 }
 
@@ -53,18 +55,7 @@ fn find_ip_match(ip: &str) -> Result<Pattern> {
     bail!("'{}' no matching pattern", ip)
 }
 
-#[allow(dead_code)]
-fn is_domain(domain: &str) -> Result<()> {
-    let pat_fqdn = pattern::pat_fqdn();
-
-    if pat_fqdn.is_match(domain)? {
-        return Ok(());
-    }
-
-    bail!("'{}' wrong domain syntax", domain)
-}
-
-pub fn create_list_ipv4(ip_list: Vec<String>) -> Result<Ipv4List> {
+pub fn create_list_ipv4(ip_list: &Vec<String>) -> Result<Ipv4List> {
     let mut ips = RoaringBitmap::new();
     let mut subnets = Vec::new();
     let mut ranges = Vec::new();
@@ -233,7 +224,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tp_ipv4addr_single() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.255".to_owned()]);
+        let ret = create_list_ipv4(&vec!["127.0.0.255".to_owned()]);
 
         let list = ret?;
         assert_eq!(list.ips.len(), 1);
@@ -246,7 +237,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tp_ipv4addr_multiple() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.255".to_owned(), "0.0.0.0".to_owned()]);
+        let ret = create_list_ipv4(&vec!["127.0.0.255".to_owned(), "0.0.0.0".to_owned()]);
 
         let list = ret?;
         assert_eq!(list.ips.len(), 2);
@@ -260,7 +251,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tn_ipv4addr_out_of_range() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.256".to_owned()]).expect_err("must fail");
+        let ret = create_list_ipv4(&vec!["127.0.0.256".to_owned()]).expect_err("must fail");
 
         assert!(error::is_underlying::<AddrParseError>(&ret));
         assert!(ret.to_string().contains("IPv4 address"));
@@ -270,7 +261,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tp_ipv4net_single() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.255/32".to_owned()]);
+        let ret = create_list_ipv4(&vec!["127.0.0.255/32".to_owned()]);
 
         let list = ret?;
         assert_eq!(list.ips.len(), 0);
@@ -283,7 +274,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tp_ipv4net_multiple() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.255/32".to_owned(), "0.0.0.0/32".to_owned()]);
+        let ret = create_list_ipv4(&vec!["127.0.0.255/32".to_owned(), "0.0.0.0/32".to_owned()]);
 
         let list = ret?;
         assert_eq!(list.ips.len(), 0);
@@ -297,7 +288,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tn_ipv4net_invalid_subnet() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.255/33".to_owned()]).expect_err("must fail");
+        let ret = create_list_ipv4(&vec!["127.0.0.255/33".to_owned()]).expect_err("must fail");
 
         assert!(error::is_underlying::<String>(&ret));
         assert!(ret.to_string().contains("no matching pattern"));
@@ -307,7 +298,7 @@ mod tests {
 
     #[test]
     fn test_create_list_ipv4_tp_ipv4range_single() -> Result<()> {
-        let ret = create_list_ipv4(vec!["127.0.0.254-127.0.0.255".to_owned()]);
+        let ret = create_list_ipv4(&vec!["127.0.0.254-127.0.0.255".to_owned()]);
 
         let list = ret?;
         assert_eq!(list.ips.len(), 0);
@@ -322,7 +313,7 @@ mod tests {
     #[test]
     fn test_create_list_ipv4_tn_ipv4range_equal() -> Result<()> {
         let ret =
-            create_list_ipv4(vec!["127.0.0.254-127.0.0.254".to_owned()]).expect_err("must fail");
+            create_list_ipv4(&vec!["127.0.0.254-127.0.0.254".to_owned()]).expect_err("must fail");
 
         assert!(error::is_underlying::<String>(&ret));
         assert!(ret.to_string().contains("IP on left side"));
@@ -333,7 +324,7 @@ mod tests {
     #[test]
     fn test_create_list_ipv4_tn_ipv4range_invalid() -> Result<()> {
         let ret =
-            create_list_ipv4(vec!["127.0.0.255-127.0.0.254".to_owned()]).expect_err("must fail");
+            create_list_ipv4(&vec!["127.0.0.255-127.0.0.254".to_owned()]).expect_err("must fail");
 
         assert!(error::is_underlying::<String>(&ret));
         assert!(ret.to_string().contains("IP on left side"));

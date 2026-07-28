@@ -1,6 +1,8 @@
+use std::collections::HashMap;
 use std::ffi::{c_char, c_int};
 use std::io::Error;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::ptr::{null, null_mut};
 
 use anyhow::{Result, bail};
 use libc;
@@ -13,18 +15,17 @@ use addrinfo_smart_pointer::AddrinfoSmartPointer;
 mod addrinfo_builder;
 mod addrinfo_smart_pointer;
 
-#[allow(dead_code)]
 const NI_MAXHOST_USIZE: usize = libc::NI_MAXHOST as usize;
 
-#[allow(dead_code)]
 #[allow(non_camel_case_types)]
 pub enum AiFamily {
     AF_INET,
+    #[allow(dead_code)]
     AF_INET6,
+    #[allow(dead_code)]
     AF_UNSPEC,
 }
 
-#[allow(dead_code)]
 fn eai_get_err_msg(err: c_int) -> String {
     return match err {
         libc::EAI_BADFLAGS => "EAI_BADFLAGS: addrinfo.ai_flags contains invalid flags".to_owned(),
@@ -53,7 +54,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
     let hints = AddrinfoBuilder::new().flags(libc::AI_NUMERICHOST).build();
     let mut res = AddrinfoSmartPointer::new();
 
-    let ret = unsafe { libc::getaddrinfo(node, std::ptr::null(), &hints, &mut res.addrinfo) };
+    let ret = unsafe { libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo) };
 
     if ret != 0 {
         bail!(eai_get_err_msg(ret));
@@ -68,7 +69,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
             dret.ai_addrlen,
             host.as_mut_ptr(),
             libc::NI_MAXHOST,
-            std::ptr::null_mut(),
+            null_mut(),
             0,
             libc::NI_NAMEREQD,
         )
@@ -81,8 +82,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
     Ok(c_utils::parse_c_string(host.as_ptr()))
 }
 
-#[allow(dead_code)]
-pub fn get_ip_from_domain(domain: &str, ai_family: AiFamily) -> Result<Vec<IpAddr>> {
+pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpAddr>> {
     let domain_nullterminated = format!("{}\0", domain);
     let node = domain_nullterminated.as_ptr() as *const c_char;
     let hints = AddrinfoBuilder::new()
@@ -95,7 +95,7 @@ pub fn get_ip_from_domain(domain: &str, ai_family: AiFamily) -> Result<Vec<IpAdd
         .build();
     let mut res = AddrinfoSmartPointer::new();
 
-    let ret = unsafe { libc::getaddrinfo(node, std::ptr::null(), &hints, &mut res.addrinfo) };
+    let ret = unsafe { libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo) };
 
     if ret != 0 {
         bail!(eai_get_err_msg(ret));
@@ -104,7 +104,7 @@ pub fn get_ip_from_domain(domain: &str, ai_family: AiFamily) -> Result<Vec<IpAdd
     let mut p = res.addrinfo;
     let mut lookup = Vec::new();
 
-    while p != std::ptr::null_mut() {
+    while p != null_mut() {
         let dp = unsafe { *p };
         let mut host: [c_char; NI_MAXHOST_USIZE] = [0; NI_MAXHOST_USIZE];
 
@@ -114,7 +114,7 @@ pub fn get_ip_from_domain(domain: &str, ai_family: AiFamily) -> Result<Vec<IpAdd
                 dp.ai_addrlen,
                 host.as_mut_ptr(),
                 libc::NI_MAXHOST,
-                std::ptr::null_mut(),
+                null_mut(),
                 0,
                 libc::NI_NUMERICHOST,
             )
@@ -137,6 +137,27 @@ pub fn get_ip_from_domain(domain: &str, ai_family: AiFamily) -> Result<Vec<IpAdd
     }
 
     Ok(lookup)
+}
+
+pub fn get_ips_from_domains(
+    domains: &Vec<String>,
+    ai_family: &AiFamily,
+) -> Result<HashMap<String, Vec<IpAddr>>> {
+    let mut lookups = HashMap::new();
+
+    for domain in domains {
+        match get_ips_from_domain(&domain, &ai_family) {
+            Ok(ips) => {
+                lookups.insert(domain.to_string(), ips);
+            }
+            Err(e) => {
+                let context = format!("fail to process domain '{}'", domain);
+                return Err(e.context(context));
+            }
+        }
+    }
+
+    Ok(lookups)
 }
 
 #[cfg(test)]
