@@ -12,17 +12,15 @@ use crate::c_utils;
 use addrinfo_builder::AddrinfoBuilder;
 use addrinfo_smart_pointer::AddrinfoSmartPointer;
 
-mod addrinfo_builder;
-mod addrinfo_smart_pointer;
+pub mod addrinfo_builder;
+pub mod addrinfo_smart_pointer;
 
 const NI_MAXHOST_USIZE: usize = libc::NI_MAXHOST as usize;
 
 #[allow(non_camel_case_types)]
 pub enum AiFamily {
     AF_INET,
-    #[allow(dead_code)]
     AF_INET6,
-    #[allow(dead_code)]
     AF_UNSPEC,
 }
 
@@ -47,7 +45,6 @@ fn eai_get_err_msg(err: c_int) -> String {
     };
 }
 
-#[allow(dead_code)]
 pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
     let ip_nullterminated = format!("{}\0", ip.to_string());
     let node = ip_nullterminated.as_ptr() as *const c_char;
@@ -161,48 +158,4 @@ pub fn get_ips_from_domains(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use anyhow::Result;
-
-    use crate::error;
-
-    #[test]
-    fn test_get_domain_from_ip_tp_ipv4_localhost() -> Result<()> {
-        let ret = get_domain_from_ip(IpAddr::V4("127.0.0.1".parse::<Ipv4Addr>()?));
-
-        assert_eq!(ret?, "localhost");
-
-        Ok(())
-    }
-
-    #[test]
-    fn test_get_domain_from_ip_tn_ipv4_0000() -> Result<()> {
-        let ret =
-            get_domain_from_ip(IpAddr::V4("0.0.0.0".parse::<Ipv4Addr>()?)).expect_err("must fail");
-
-        assert!(error::is_underlying::<String>(&ret));
-        assert!(ret.to_string().contains("EAI_NONAME"));
-
-        Ok(())
-    }
-
-    #[test]
-    fn test_get_domain_from_ip_tp_ipv6_localhost() -> Result<()> {
-        let ret = get_domain_from_ip(IpAddr::V6("::1".parse::<Ipv6Addr>()?));
-
-        assert!(ret?.contains("localhost"));
-
-        Ok(())
-    }
-
-    #[test]
-    fn test_get_domain_from_ip_tn_ipv6_any() -> Result<()> {
-        let ret = get_domain_from_ip(IpAddr::V6("::".parse::<Ipv6Addr>()?)).expect_err("must fail");
-
-        assert!(error::is_underlying::<String>(&ret));
-        assert!(ret.to_string().contains("EAI_NONAME"));
-
-        Ok(())
-    }
-}
+mod tests;

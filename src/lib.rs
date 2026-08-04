@@ -3,20 +3,20 @@ use std::ffi::{c_char, c_int};
 use ffi::pam;
 
 #[macro_use]
-mod macros;
+pub mod macros;
 
-mod auth;
-mod c_utils;
-mod config;
-mod domain;
-mod error;
-mod ffi;
-mod filter;
-mod item;
-mod log;
-mod network;
-mod parser;
-mod pattern;
+pub mod auth;
+pub mod c_utils;
+pub mod config;
+pub mod domain;
+pub mod error;
+pub mod ffi;
+pub mod filter;
+pub mod item;
+pub mod log;
+pub mod network;
+pub mod parser;
+pub mod pattern;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn pam_sm_authenticate(

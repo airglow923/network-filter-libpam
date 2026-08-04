@@ -29,25 +29,21 @@ impl AddrinfoBuilder {
         }
     }
 
-    #[allow(dead_code)]
     pub fn flags(mut self, flags: c_int) -> AddrinfoBuilder {
         self.ai_flags = flags;
         self
     }
 
-    #[allow(dead_code)]
     pub fn family(mut self, family: c_int) -> AddrinfoBuilder {
         self.ai_family = family;
         self
     }
 
-    #[allow(dead_code)]
     pub fn socktype(mut self, socktype: c_int) -> AddrinfoBuilder {
         self.ai_socktype = socktype;
         self
     }
 
-    #[allow(dead_code)]
     pub fn protocol(mut self, protocol: c_int) -> AddrinfoBuilder {
         self.ai_protocol = protocol;
         self

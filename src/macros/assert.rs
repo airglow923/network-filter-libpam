@@ -19,16 +19,4 @@ macro_rules! assert_ne_type {
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn test_assert_eq_type_tp_expr_ty() {
-        let expr: i8 = 1;
-        assert_eq_type!(expr, i8);
-    }
-
-    #[test]
-    fn test_assert_ne_type_tp_expr_ty() {
-        let expr: i8 = 1;
-        assert_ne_type!(expr, i16);
-    }
-}
+mod tests;
