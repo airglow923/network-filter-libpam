@@ -46,9 +46,9 @@ fn auth_rhost(allowed_hosts: &FilterIp, rhost: &str, pamh: pamh_t) -> c_int {
     PAM_AUTH_ERR
 }
 
-pub fn authenticate(pamh: pamh_t, _flags: c_int, argc: c_int, argv: argv_t) -> c_int {
+pub unsafe fn authenticate(pamh: pamh_t, _flags: c_int, argc: c_int, argv: argv_t) -> c_int {
     let parsed = pam_syslog_on_err!(parser::process_pam_args(argc, argv), pamh);
-    let conn = pam_syslog_on_err!(item::get_pam_connection(pamh), pamh);
+    let conn = pam_syslog_on_err!(unsafe { item::get_pam_connection(pamh) }, pamh);
 
     let allowed_users = pam_syslog_on_err!(filter::filter_from_users(&parsed.user_allow), pamh);
     let allowed_hosts = pam_syslog_on_err!(

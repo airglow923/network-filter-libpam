@@ -7,7 +7,7 @@ use std::ptr::{null, null_mut};
 use anyhow::{Result, bail};
 use libc;
 
-use crate::c_utils;
+use crate::c_utils::parse_c_string;
 use crate::domain::addrinfo_builder::AddrinfoBuilder;
 use crate::domain::addrinfo_smart_pointer::AddrinfoSmartPointer;
 
@@ -75,7 +75,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
         bail!(eai_get_err_msg(ret));
     }
 
-    Ok(c_utils::parse_c_string(host.as_ptr()))
+    Ok(unsafe { parse_c_string(host.as_ptr()) })
 }
 
 pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpAddr>> {
@@ -120,7 +120,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
             bail!(eai_get_err_msg(ret));
         }
 
-        let ip_str = c_utils::parse_c_string(host.as_ptr());
+        let ip_str = unsafe { parse_c_string(host.as_ptr()) };
         let ip = match dp.ai_family {
             libc::AF_INET => IpAddr::V4(ip_str.parse::<Ipv4Addr>()?),
             libc::AF_INET6 => IpAddr::V6(ip_str.parse::<Ipv6Addr>()?),

@@ -21,13 +21,13 @@ pub mod parser;
 pub mod pattern;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_authenticate(
+pub unsafe extern "C" fn pam_sm_authenticate(
     pamh: *mut pam_handle_t,
     flags: c_int,
     argc: c_int,
     argv: argv_t,
 ) -> c_int {
-    auth::authenticate(pamh, flags, argc, argv)
+    unsafe { auth::authenticate(pamh, flags, argc, argv) }
 }
 
 #[unsafe(no_mangle)]

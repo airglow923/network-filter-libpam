@@ -24,7 +24,7 @@ fn test_get_pam_connection_tp_no_remote() {
     assert_eq!(ret, pam::PAM_SUCCESS);
     assert_ne!(pamh, std::ptr::null_mut());
 
-    let ret = get_pam_connection(pamh);
+    let ret = unsafe { get_pam_connection(pamh) };
     assert!(ret.is_ok());
 
     let connection = ret.unwrap();
@@ -69,7 +69,7 @@ fn test_get_pam_connection_tp_remote() {
         unsafe { pam::pam_set_item(pamh, pam::PAM_RHOST, c"localhost".as_ptr() as *const c_void) };
     assert_eq!(ret, pam::PAM_SUCCESS);
 
-    let ret = get_pam_connection(pamh);
+    let ret = unsafe { get_pam_connection(pamh) };
     assert!(ret.is_ok());
 
     let connection = ret.unwrap();
@@ -90,7 +90,7 @@ fn test_get_pam_connection_tp_remote() {
 #[test]
 fn test_get_pam_connection_tn_null() -> Result<()> {
     let pamh: *mut pam::pam_handle_t = std::ptr::null_mut();
-    let ret = get_pam_connection(pamh).expect_err("must fail");
+    let ret = unsafe { get_pam_connection(pamh) }.expect_err("must fail");
 
     assert_eq!(ret.to_string(), "null pamh passed");
 

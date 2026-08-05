@@ -4,7 +4,7 @@ use anyhow::{Result, bail};
 use libc;
 
 use crate::c_utils::parse_c_string;
-use crate::ffi::pam;
+use crate::ffi::pam::{self, pam_get_item, pam_handle_t};
 use crate::log;
 
 #[derive(Debug, Clone)]
@@ -43,11 +43,7 @@ fn pam_item_type_to_string(item_type: c_int) -> String {
     }
 }
 
-fn pam_item_log_err_and_throw(
-    pamh: *const pam::pam_handle_t,
-    val: c_int,
-    item_type: c_int,
-) -> Result<()> {
+fn pam_item_throw_on_err(pamh: *const pam_handle_t, val: c_int, item_type: c_int) -> Result<()> {
     let msg = format!(
         "item type: '{}', {}",
         pam_item_type_to_string(item_type),
@@ -63,37 +59,37 @@ fn pam_item_log_err_and_throw(
     bail!(msg)
 }
 
-pub fn get_pam_connection(pamh: *const pam::pam_handle_t) -> Result<Connection> {
+pub unsafe fn get_pam_connection(pamh: *const pam_handle_t) -> Result<Connection> {
     if pamh.is_null() {
         bail!("null pamh passed");
     }
 
     let mut item: *const c_void = std::ptr::null();
 
-    let ret = unsafe { pam::pam_get_item(pamh, pam::PAM_SERVICE, &mut item) };
-    pam_item_log_err_and_throw(pamh, ret, pam::PAM_SERVICE)?;
-    let service = parse_c_string(item as *const c_char);
+    let ret = unsafe { pam_get_item(pamh, pam::PAM_SERVICE, &mut item) };
+    pam_item_throw_on_err(pamh, ret, pam::PAM_SERVICE)?;
+    let service = unsafe { parse_c_string(item as *const c_char) };
 
-    let ret = unsafe { pam::pam_get_item(pamh, pam::PAM_USER, &mut item) };
-    pam_item_log_err_and_throw(pamh, ret, pam::PAM_USER)?;
-    let user = parse_c_string(item as *const c_char);
+    let ret = unsafe { pam_get_item(pamh, pam::PAM_USER, &mut item) };
+    pam_item_throw_on_err(pamh, ret, pam::PAM_USER)?;
+    let user = unsafe { parse_c_string(item as *const c_char) };
 
-    let ret = unsafe { pam::pam_get_item(pamh, pam::PAM_RUSER, &mut item) };
-    pam_item_log_err_and_throw(pamh, ret, pam::PAM_RUSER)?;
+    let ret = unsafe { pam_get_item(pamh, pam::PAM_RUSER, &mut item) };
+    pam_item_throw_on_err(pamh, ret, pam::PAM_RUSER)?;
 
     let ruser = if item.is_null() {
         String::new()
     } else {
-        parse_c_string(item as *const c_char)
+        unsafe { parse_c_string(item as *const c_char) }
     };
 
-    let ret = unsafe { pam::pam_get_item(pamh, pam::PAM_RHOST, &mut item) };
-    pam_item_log_err_and_throw(pamh, ret, pam::PAM_RHOST)?;
+    let ret = unsafe { pam_get_item(pamh, pam::PAM_RHOST, &mut item) };
+    pam_item_throw_on_err(pamh, ret, pam::PAM_RHOST)?;
 
     let rhost = if item.is_null() {
         String::new()
     } else {
-        parse_c_string(item as *const c_char)
+        unsafe { parse_c_string(item as *const c_char) }
     };
 
     Ok(Connection {
