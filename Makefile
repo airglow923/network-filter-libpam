@@ -1,3 +1,8 @@
+PREFIX ?= /usr
+LIBDIR ?= $(PREFIX)/lib
+PAM_MODULE_DIR ?= $(LIBDIR)/security
+DESTDIR ?=
+
 all: check test
 .PHONY: all
 
@@ -34,3 +39,23 @@ format:
 doc:
 	cargo doc --workspace --all-features --no-deps $(VERBOSE)
 .PHONY: doc
+
+build: build-release
+.PHONY: build
+
+build-dev:
+	cargo build --profile dev $(VERBOSE)
+.PHONY: build-debug
+
+build-release:
+	cargo build --profile release $(VERBOSE)
+.PHONY: build-release
+
+install: build
+	install -Dm755 target/release/libpam_network_filter.so \
+        $(DESTDIR)$(PAM_MODULE_DIR)/pam_network_filter.so
+.PHONY: install
+
+uninstall:
+	rm -f $(DESTDIR)$(PAM_MODULE_DIR)/pam_network_filter.so
+.PHONY: uninstall
