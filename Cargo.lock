@@ -302,7 +302,6 @@ dependencies = [
  "fancy-regex",
  "ipnet",
  "libc",
- "regex",
  "roaring",
 ]
 
