@@ -2,6 +2,21 @@
 
 Network filtering PAM for Linux
 
+## Build & Install
+
+Dependencies:
+- make
+- cargo
+- rustup
+- libpam (`libpam0g-dev` on Debian, `libpam-devel` on Red Hat)
+
+```sh
+make
+sudo make install
+# or sudo make PREFIX=/usr/local install
+# if you don't want to touch system libraries
+```
+
 ## Usage
 
 Modify [PAM](https://www.man7.org/linux/man-pages/man5/pam.d.5.html) configuration.
