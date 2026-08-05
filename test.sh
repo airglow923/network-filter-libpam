@@ -35,7 +35,7 @@ if [ ! -f "$FILE_OPT_IPV6" ] || [ $(cat "$FILE_OPT_IPV6") == "1" ]; then
     ARGS="${ARGS} --skip ipv6"
 fi
 
-cargo test $VERBOSE -- $ARGS
+make "VERBOSE=$VERBOSE" "ARGS=$ARGS"
 tests/c/test.sh $VERBOSE
 
 popd
