@@ -3,8 +3,11 @@ LIBDIR ?= $(PREFIX)/lib
 PAM_MODULE_DIR ?= $(LIBDIR)/security
 DESTDIR ?=
 
-all: check test
+all: check test build
 .PHONY: all
+
+dev: check test build-dev
+.PHONY: dev
 
 check: style lint
 .PHONY: check
