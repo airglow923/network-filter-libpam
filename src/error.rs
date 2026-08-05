@@ -14,7 +14,7 @@ where
     E: Display + Debug + Send + Sync + 'static,
 {
     match e.downcast_ref::<E>() {
-        Some(x) => return Ok(x),
+        Some(x) => Ok(x),
         None => bail!("downcast failed"),
     }
 }

@@ -13,7 +13,7 @@ macro_rules! pam_syslog_on_err {
         match $e {
             Ok(x) => x,
             Err(e) => {
-                pam_syslog($pamh, LOG_ERR, &e.to_string());
+                unsafe { pam_syslog($pamh, LOG_ERR, &e.to_string()) };
                 return PAM_AUTHINFO_UNAVAIL;
             }
         }
@@ -24,12 +24,12 @@ fn auth_user(allowed_users: &FilterUser, user: &str, pamh: pamh_t) -> c_int {
     // allow all users if rules not set
     if allowed_users.is_empty() || allowed_users.contains(user) {
         let msg = format!("user '{}' allowed", user);
-        pam_syslog(pamh, LOG_INFO, &msg);
+        unsafe { pam_syslog(pamh, LOG_INFO, &msg) };
         return PAM_SUCCESS;
     }
 
     let msg = format!("user '{}' not allowed", user);
-    pam_syslog(pamh, LOG_ERR, &msg);
+    unsafe { pam_syslog(pamh, LOG_ERR, &msg) };
     PAM_AUTH_ERR
 }
 
@@ -37,12 +37,12 @@ fn auth_rhost(allowed_hosts: &FilterIp, rhost: &str, pamh: pamh_t) -> c_int {
     // allow all hosts if rules not set
     if allowed_hosts.is_empty() || allowed_hosts.contains(rhost) {
         let msg = format!("host '{}' allowed", rhost);
-        pam_syslog(pamh, LOG_INFO, &msg);
+        unsafe { pam_syslog(pamh, LOG_INFO, &msg) };
         return PAM_SUCCESS;
     }
 
     let msg = format!("host '{}' not allowed", rhost);
-    pam_syslog(pamh, LOG_ERR, &msg);
+    unsafe { pam_syslog(pamh, LOG_ERR, &msg) };
     PAM_AUTH_ERR
 }
 
@@ -72,6 +72,6 @@ pub unsafe fn authenticate(pamh: pamh_t, _flags: c_int, argc: c_int, argv: argv_
     }
 
     let msg = format!("'{}@{}' authentication succeeded", user, rhost);
-    pam_syslog(pamh, LOG_INFO, &msg);
+    unsafe { pam_syslog(pamh, LOG_INFO, &msg) };
     PAM_SUCCESS
 }

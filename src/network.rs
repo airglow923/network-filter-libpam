@@ -59,7 +59,7 @@ pub fn create_list_ipv4(ip_list: &Vec<String>) -> Result<Ipv4List> {
     let mut ranges = Vec::new();
 
     for ip in ip_list {
-        let pat = find_ip_match(&ip)?;
+        let pat = find_ip_match(ip)?;
 
         let ret: Result<(), String> = match pat {
             Pattern::Ipv4Addr => {

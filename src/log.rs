@@ -2,7 +2,7 @@ use std::ffi::{c_char, c_int};
 
 use libc;
 
-use crate::ffi::pam;
+use crate::ffi::pam::{self, pam_handle_t};
 
 pub fn syslog(priority: c_int, msg: &str) {
     unsafe {
@@ -10,7 +10,7 @@ pub fn syslog(priority: c_int, msg: &str) {
     }
 }
 
-pub fn pam_syslog(pamh: *const pam::pam_handle_t, priority: c_int, msg: &str) {
+pub unsafe fn pam_syslog(pamh: *const pam_handle_t, priority: c_int, msg: &str) {
     unsafe {
         pam::pam_syslog(
             pamh,
@@ -20,10 +20,12 @@ pub fn pam_syslog(pamh: *const pam::pam_handle_t, priority: c_int, msg: &str) {
     }
 }
 
-pub fn log_unimplemented_pam_function(pamh: *mut pam::pam_handle_t, name: &str) {
-    pam_syslog(
-        pamh,
-        libc::LOG_INFO,
-        format!("feature '{}' not implemented", name).as_str(),
-    );
+pub unsafe fn log_unimplemented_pam_function(pamh: *mut pam_handle_t, name: &str) {
+    unsafe {
+        pam_syslog(
+            pamh,
+            libc::LOG_INFO,
+            format!("feature '{}' not implemented", name).as_str(),
+        )
+    };
 }

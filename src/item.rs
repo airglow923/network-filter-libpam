@@ -16,12 +16,12 @@ pub struct Connection {
 }
 
 fn pam_get_err_msg(val: c_int) -> String {
-    return match val {
+    match val {
         pam::PAM_BAD_ITEM => "undefined or inaccessible item".to_owned(),
         pam::PAM_PERM_DENIED => "third argument of pam_get_item is NULL".to_owned(),
         pam::PAM_SYSTEM_ERR => "wrong PAM handle".to_owned(),
         _ => "unknown error".to_owned(),
-    };
+    }
 }
 
 fn pam_item_type_to_string(item_type: c_int) -> String {
@@ -53,7 +53,7 @@ fn pam_item_throw_on_err(pamh: *const pam_handle_t, val: c_int, item_type: c_int
     match val {
         pam::PAM_SUCCESS => return Ok(()),
         pam::PAM_SYSTEM_ERR => log::syslog(libc::LOG_ERR, format!("PAM {}", msg).as_str()),
-        _ => log::pam_syslog(pamh, libc::LOG_ERR, &msg),
+        _ => unsafe { log::pam_syslog(pamh, libc::LOG_ERR, &msg) },
     }
 
     bail!(msg)

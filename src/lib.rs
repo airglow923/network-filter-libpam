@@ -31,7 +31,7 @@ pub unsafe extern "C" fn pam_sm_authenticate(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_setcred(
+pub unsafe extern "C" fn pam_sm_setcred(
     _pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
@@ -41,46 +41,46 @@ pub extern "C" fn pam_sm_setcred(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_acct_mgmt(
+pub unsafe extern "C" fn pam_sm_acct_mgmt(
     pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
 ) -> c_int {
-    log_unimplemented_pam_function(pamh, "pam_sm_acct_mgmt");
+    unsafe { log_unimplemented_pam_function(pamh, "pam_sm_acct_mgmt") };
     PAM_IGNORE
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_open_session(
+pub unsafe extern "C" fn pam_sm_open_session(
     pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
     _argv: *const *const c_char,
 ) -> c_int {
-    log_unimplemented_pam_function(pamh, "pam_sm_open_session");
+    unsafe { log_unimplemented_pam_function(pamh, "pam_sm_open_session") };
     PAM_IGNORE
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_close_session(
+pub unsafe extern "C" fn pam_sm_close_session(
     pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
 ) -> c_int {
-    log_unimplemented_pam_function(pamh, "pam_sm_close_session");
+    unsafe { log_unimplemented_pam_function(pamh, "pam_sm_close_session") };
     PAM_IGNORE
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn pam_sm_chauthtok(
+pub unsafe extern "C" fn pam_sm_chauthtok(
     pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
 ) -> c_int {
-    log_unimplemented_pam_function(pamh, "pam_sm_chauthtok");
+    unsafe { log_unimplemented_pam_function(pamh, "pam_sm_chauthtok") };
     PAM_IGNORE
 }
 

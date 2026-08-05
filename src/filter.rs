@@ -82,7 +82,7 @@ pub fn filter_from_users(users: &Vec<String>) -> Result<FilterUser> {
     let pat_username = pattern::pat_username();
 
     for user in users {
-        if pat_username.is_match(&user)? {
+        if pat_username.is_match(user)? {
             filter.users.insert(user.to_string());
         } else {
             bail!("'{}' wrong username syntax", user);
@@ -93,16 +93,16 @@ pub fn filter_from_users(users: &Vec<String>) -> Result<FilterUser> {
 }
 
 pub fn filter_from_hosts(ips: &Vec<String>, domains: &Vec<String>) -> Result<FilterIp> {
-    let mut list_ipv4 = network::create_list_ipv4(&ips)?;
+    let mut list_ipv4 = network::create_list_ipv4(ips)?;
     let pat_fqdn = pattern::pat_fqdn();
 
     for domain in domains {
-        if !pat_fqdn.is_match(&domain)? {
+        if !pat_fqdn.is_match(domain)? {
             bail!("'{}' wrong domain syntax", domain);
         }
     }
 
-    let lookups = domain::get_ips_from_domains(&domains, &AiFamily::AF_INET)?;
+    let lookups = domain::get_ips_from_domains(domains, &AiFamily::AF_INET)?;
 
     for (domain, lookup) in lookups {
         for ip in lookup {

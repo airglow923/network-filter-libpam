@@ -46,7 +46,7 @@ fn test_find_ip_match_tp_ipv4net() -> Result<()> {
 #[test]
 fn test_find_ip_match_tp_ipv4net_subnet_0to32() -> Result<()> {
     for i in 0..=32 {
-        let ret = find_ip_match(format!("127.0.0.1/{}", i.to_string()).as_str());
+        let ret = find_ip_match(format!("127.0.0.1/{}", i).as_str());
 
         assert_eq!(ret?, Pattern::Ipv4Net);
     }

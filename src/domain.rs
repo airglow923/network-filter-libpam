@@ -24,7 +24,7 @@ pub enum AiFamily {
 }
 
 fn eai_get_err_msg(err: c_int) -> String {
-    return match err {
+    match err {
         libc::EAI_BADFLAGS => "EAI_BADFLAGS: addrinfo.ai_flags contains invalid flags".to_owned(),
         libc::EAI_NONAME => "EAI_NONAME: wrong host or service provided as arguments".to_owned(),
         libc::EAI_AGAIN => "EAI_AGAIN: temporary failure in name resolution".to_owned(),
@@ -41,11 +41,11 @@ fn eai_get_err_msg(err: c_int) -> String {
         libc::EAI_SYSTEM => format!("EAI_SYSTEM: other system error: {}", Error::last_os_error()),
         libc::EAI_OVERFLOW => "EAI_OVERFLOW: provided buffer too small".to_owned(),
         _ => format!("unknown error: {}", err),
-    };
+    }
 }
 
 pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
-    let ip_nullterminated = format!("{}\0", ip.to_string());
+    let ip_nullterminated = format!("{}\0", ip);
     let node = ip_nullterminated.as_ptr() as *const c_char;
     let hints = AddrinfoBuilder::new().flags(libc::AI_NUMERICHOST).build();
     let mut res = AddrinfoSmartPointer::new();
@@ -100,7 +100,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
     let mut p = res.addrinfo;
     let mut lookup = Vec::new();
 
-    while p != null_mut() {
+    while !p.is_null() {
         let dp = unsafe { *p };
         let mut host: [c_char; NI_MAXHOST_USIZE] = [0; NI_MAXHOST_USIZE];
 
@@ -142,7 +142,7 @@ pub fn get_ips_from_domains(
     let mut lookups = HashMap::new();
 
     for domain in domains {
-        match get_ips_from_domain(&domain, &ai_family) {
+        match get_ips_from_domain(domain, ai_family) {
             Ok(ips) => {
                 lookups.insert(domain.to_string(), ips);
             }

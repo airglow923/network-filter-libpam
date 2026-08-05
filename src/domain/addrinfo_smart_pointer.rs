@@ -13,6 +13,12 @@ impl AddrinfoSmartPointer {
     }
 }
 
+impl Default for AddrinfoSmartPointer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Drop for AddrinfoSmartPointer {
     fn drop(&mut self) {
         unsafe {

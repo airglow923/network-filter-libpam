@@ -63,3 +63,9 @@ impl AddrinfoBuilder {
         }
     }
 }
+
+impl Default for AddrinfoBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
