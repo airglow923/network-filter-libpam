@@ -1,9 +1,8 @@
-use super::*;
-
 use std::net::AddrParseError;
 
 use anyhow::{Ok, Result};
 
+use super::*;
 use crate::error;
 
 #[test]

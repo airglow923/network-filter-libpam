@@ -1,9 +1,9 @@
-use crate::config;
-
-use super::*;
+use std::os::raw::c_void;
 
 use anyhow::Result;
-use std::os::raw::c_void;
+
+use super::*;
+use crate::config;
 
 #[test]
 fn test_get_pam_connection_tp_no_remote() {

@@ -3,11 +3,9 @@ use std::ffi::{c_char, c_int, c_void};
 use anyhow::{Result, bail};
 use libc;
 
-use crate::c_utils;
+use crate::c_utils::parse_c_string;
 use crate::ffi::pam;
 use crate::log;
-
-use c_utils::parse_c_string;
 
 #[derive(Debug, Clone)]
 pub struct Connection {

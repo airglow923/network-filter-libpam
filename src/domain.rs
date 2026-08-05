@@ -8,9 +8,8 @@ use anyhow::{Result, bail};
 use libc;
 
 use crate::c_utils;
-
-use addrinfo_builder::AddrinfoBuilder;
-use addrinfo_smart_pointer::AddrinfoSmartPointer;
+use crate::domain::addrinfo_builder::AddrinfoBuilder;
+use crate::domain::addrinfo_smart_pointer::AddrinfoSmartPointer;
 
 pub mod addrinfo_builder;
 pub mod addrinfo_smart_pointer;

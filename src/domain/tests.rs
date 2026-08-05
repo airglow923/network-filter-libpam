@@ -1,7 +1,6 @@
-
-use super::*;
 use anyhow::Result;
 
+use super::*;
 use crate::error;
 
 #[test]

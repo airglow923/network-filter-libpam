@@ -1,10 +1,10 @@
 use std::ffi::{c_char, c_int};
 
 use anyhow::{Result, bail};
-use clap::{Parser, error::ErrorKind};
+use clap::Parser;
+use clap::error::ErrorKind;
 
-use crate::c_utils;
-use crate::config;
+use crate::{c_utils, config};
 
 #[derive(Parser, Debug)]
 #[command(version, about, arg_required_else_help(true))]

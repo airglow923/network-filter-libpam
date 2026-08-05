@@ -2,17 +2,11 @@ use std::ffi::c_int;
 
 use libc::{LOG_ERR, LOG_INFO};
 
-use crate::ffi::{pam, types};
-use crate::filter;
-use crate::item;
-use crate::log;
-use crate::parser;
-
-use filter::{Filter, FilterIp, FilterUser};
-use log::pam_syslog;
-use pam::pamh_t;
-use pam::{PAM_AUTH_ERR, PAM_AUTHINFO_UNAVAIL, PAM_SUCCESS};
-use types::argv_t;
+use crate::ffi::pam::{PAM_AUTH_ERR, PAM_AUTHINFO_UNAVAIL, PAM_SUCCESS, pamh_t};
+use crate::ffi::types::argv_t;
+use crate::filter::{self, Filter, FilterIp, FilterUser};
+use crate::log::pam_syslog;
+use crate::{item, parser};
 
 macro_rules! pam_syslog_on_err {
     ($e: expr, $pamh: expr $(,)?) => {

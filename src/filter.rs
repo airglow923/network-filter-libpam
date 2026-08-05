@@ -4,11 +4,8 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use anyhow::{Result, bail};
 
-use crate::domain;
-use crate::network;
-use crate::pattern;
-
-use domain::AiFamily;
+use crate::domain::{self, AiFamily};
+use crate::{network, pattern};
 
 pub trait Filter {
     type Value: ?Sized;
