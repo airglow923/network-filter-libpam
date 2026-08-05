@@ -50,10 +50,7 @@ jobs:
                 https://sh.rustup.rs | sh -s - -y && \
             . "$HOME/.cargo/env"
 
-      - name: Build library - Debug
-        run: cargo build --verbose
-
-      - name: Run tests
+      - name: Format, lint, build, and run tests
         run: $GITHUB_WORKSPACE/test.sh --verbose
 
       - name: Set up Docker
@@ -67,7 +64,7 @@ jobs:
           docker start $NAME_REPO
 
       - name: Build library - Release
-        run: cargo build --release --verbose
+        run: make build "VERBOSE=--verbose"
 
       - name: Copy files for testing
         working-directory: ${{ github.workspace }}
