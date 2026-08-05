@@ -59,6 +59,9 @@ fn pam_item_throw_on_err(pamh: *const pam_handle_t, val: c_int, item_type: c_int
     bail!(msg)
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 pub unsafe fn get_pam_connection(pamh: *const pam_handle_t) -> Result<Connection> {
     if pamh.is_null() {
         bail!("null pamh passed");

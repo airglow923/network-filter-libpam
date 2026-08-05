@@ -20,6 +20,9 @@ pub mod network;
 pub mod parser;
 pub mod pattern;
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_authenticate(
     pamh: *mut pam_handle_t,
@@ -30,6 +33,9 @@ pub unsafe extern "C" fn pam_sm_authenticate(
     unsafe { auth::authenticate(pamh, flags, argc, argv) }
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_setcred(
     _pamh: *mut pam_handle_t,
@@ -40,6 +46,9 @@ pub unsafe extern "C" fn pam_sm_setcred(
     PAM_SUCCESS
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_acct_mgmt(
     pamh: *mut pam_handle_t,
@@ -51,6 +60,9 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
     PAM_IGNORE
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_open_session(
     pamh: *mut pam_handle_t,
@@ -62,6 +74,9 @@ pub unsafe extern "C" fn pam_sm_open_session(
     PAM_IGNORE
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_close_session(
     pamh: *mut pam_handle_t,
@@ -73,6 +88,9 @@ pub unsafe extern "C" fn pam_sm_close_session(
     PAM_IGNORE
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_chauthtok(
     pamh: *mut pam_handle_t,

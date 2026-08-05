@@ -46,6 +46,9 @@ fn auth_rhost(allowed_hosts: &FilterIp, rhost: &str, pamh: pamh_t) -> c_int {
     PAM_AUTH_ERR
 }
 
+/// # Safety
+///
+/// * `pamh` must be a valid handle from `pam_start`.
 pub unsafe fn authenticate(pamh: pamh_t, _flags: c_int, argc: c_int, argv: argv_t) -> c_int {
     let parsed = pam_syslog_on_err!(parser::process_pam_args(argc, argv), pamh);
     let conn = pam_syslog_on_err!(unsafe { item::get_pam_connection(pamh) }, pamh);
