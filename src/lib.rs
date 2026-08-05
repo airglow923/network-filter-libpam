@@ -1,4 +1,4 @@
-use std::ffi::{c_char, c_int};
+use std::ffi::c_int;
 
 use crate::ffi::pam::{PAM_IGNORE, PAM_SUCCESS, pam_handle_t, pam_module};
 use crate::ffi::types::argv_t;
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn pam_sm_open_session(
     pamh: *mut pam_handle_t,
     _flags: c_int,
     _argc: c_int,
-    _argv: *const *const c_char,
+    _argv: argv_t,
 ) -> c_int {
     unsafe { log_unimplemented_pam_function(pamh, "pam_sm_open_session") };
     PAM_IGNORE

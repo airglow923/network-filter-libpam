@@ -1,9 +1,10 @@
-use std::ffi::{c_char, c_int};
+use std::ffi::c_int;
 
 use anyhow::{Result, bail};
 use clap::Parser;
 use clap::error::ErrorKind;
 
+use crate::ffi::types::argv_t;
 use crate::{c_utils, config};
 
 #[derive(Parser, Debug)]
@@ -25,7 +26,7 @@ pub struct Cli {
     pub domain_allow: Vec<String>,
 }
 
-fn parse_c_args(argc: c_int, argv: *const *const c_char) -> Vec<String> {
+fn parse_c_args(argc: c_int, argv: argv_t) -> Vec<String> {
     let len = argc as usize;
     let mut ptr = argv;
     let end = ptr.wrapping_add(len);
@@ -44,7 +45,7 @@ fn parse_c_args(argc: c_int, argv: *const *const c_char) -> Vec<String> {
     vec
 }
 
-pub fn process_pam_args(argc: c_int, argv: *const *const c_char) -> Result<Cli> {
+pub fn process_pam_args(argc: c_int, argv: argv_t) -> Result<Cli> {
     if argc == 0 {
         bail!(clap::Error::raw(
             ErrorKind::MissingRequiredArgument,
