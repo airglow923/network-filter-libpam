@@ -11,10 +11,20 @@ Dependencies:
 - libpam (`libpam0g-dev` on Debian, `libpam-devel` on Red Hat)
 
 ```sh
-make
+make build
 sudo make install
-# or sudo make PREFIX=/usr/local install
-# if you don't want to touch system libraries
+```
+
+If you don't want to touch system libraries, specify `PREFIX` as below:
+
+```sh
+sudo make PREFIX=/usr/local install
+```
+
+If you want to run tests and build for development, run
+
+```sh
+make dev
 ```
 
 ## Usage
