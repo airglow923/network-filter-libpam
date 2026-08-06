@@ -3,6 +3,8 @@ LIBDIR ?= $(PREFIX)/lib
 PAM_MODULE_DIR ?= $(LIBDIR)/security
 DESTDIR ?=
 
+ROOT_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
+
 all: check test build
 .PHONY: all
 
@@ -56,9 +58,14 @@ build-release:
 
 install: build
 	install -Dm755 target/release/libpam_network_filter.so \
-        $(DESTDIR)$(PAM_MODULE_DIR)/pam_network_filter.so
+		$(DESTDIR)$(PAM_MODULE_DIR)/pam_network_filter.so
 .PHONY: install
 
 uninstall:
 	rm -f $(DESTDIR)$(PAM_MODULE_DIR)/pam_network_filter.so
 .PHONY: uninstall
+
+clean:
+	cargo clean
+	cmake --build $(ROOT_DIR)/tests/c/build --target clean
+.PHONY: clean
