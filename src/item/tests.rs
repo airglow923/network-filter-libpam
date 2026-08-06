@@ -49,7 +49,7 @@ fn test_get_pam_connection_tp_remote() {
     let ret = unsafe { pam_start(PAM_MODULE_NAME.as_ptr(), c"doe".as_ptr(), &conv, &mut pamh) };
 
     assert_eq!(ret, PAM_SUCCESS);
-    assert_ne!(pamh, null_mut());
+    assert!(!pamh.is_null());
 
     let ret = unsafe { pam_set_item(pamh, pam::PAM_RUSER, c"hyundeok".as_ptr() as *const c_void) };
     assert_eq!(ret, PAM_SUCCESS);
