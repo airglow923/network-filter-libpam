@@ -88,6 +88,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
             AiFamily::AF_INET6 => libc::AF_INET6,
             AiFamily::AF_UNSPEC => libc::AF_UNSPEC,
         })
+        .socktype(libc::SOCK_DGRAM)
         .build();
     let mut res = AddrinfoSmartPointer::new();
 
