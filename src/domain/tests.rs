@@ -11,7 +11,7 @@ fn get_ips_from_domain_with_dig(domain: &str) -> Result<Vec<Ipv4Addr>> {
         stdout,
         stderr,
     } = Command::new("dig")
-        .args(["-4", "+udp", "+short", domain, "@1.1.1.1"])
+        .args(["-4", "+short", domain, "@1.1.1.1"])
         .output()?;
 
     let stdout_parsed = String::from_utf8(stdout)?;
