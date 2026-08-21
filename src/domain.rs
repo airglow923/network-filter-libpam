@@ -50,7 +50,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
     let hints = AddrinfoBuilder::new().flags(libc::AI_NUMERICHOST).build();
     let mut res = AddrinfoSmartPointer::new();
 
-    let ret = unsafe { libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo) };
+    let ret = unsafe { debug_time!(libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo)) };
 
     if ret != 0 {
         bail!(eai_get_err_msg(ret));
@@ -60,7 +60,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
     let mut host: [c_char; NI_MAXHOST_USIZE] = [0; NI_MAXHOST_USIZE];
 
     let ret = unsafe {
-        libc::getnameinfo(
+        debug_time!(libc::getnameinfo(
             dret.ai_addr,
             dret.ai_addrlen,
             host.as_mut_ptr(),
@@ -68,7 +68,7 @@ pub fn get_domain_from_ip(ip: IpAddr) -> Result<String> {
             null_mut(),
             0,
             libc::NI_NAMEREQD,
-        )
+        ))
     };
 
     if ret != 0 {
@@ -92,7 +92,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
         .build();
     let mut res = AddrinfoSmartPointer::new();
 
-    let ret = unsafe { libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo) };
+    let ret = unsafe { debug_time!(libc::getaddrinfo(node, null(), &hints, &mut res.addrinfo)) };
 
     if ret != 0 {
         bail!(eai_get_err_msg(ret));
@@ -106,7 +106,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
         let mut host: [c_char; NI_MAXHOST_USIZE] = [0; NI_MAXHOST_USIZE];
 
         let ret = unsafe {
-            libc::getnameinfo(
+            debug_time!(libc::getnameinfo(
                 dp.ai_addr,
                 dp.ai_addrlen,
                 host.as_mut_ptr(),
@@ -114,7 +114,7 @@ pub fn get_ips_from_domain(domain: &str, ai_family: &AiFamily) -> Result<Vec<IpA
                 null_mut(),
                 0,
                 libc::NI_NUMERICHOST,
-            )
+            ))
         };
 
         if ret != 0 {

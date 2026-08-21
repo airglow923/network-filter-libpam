@@ -5,6 +5,9 @@ use crate::ffi::types::argv_t;
 use crate::log::log_unimplemented_pam_function;
 
 #[macro_use]
+mod debug;
+
+#[macro_use]
 pub mod macros;
 
 pub mod auth;

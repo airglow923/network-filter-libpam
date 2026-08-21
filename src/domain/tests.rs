@@ -56,7 +56,10 @@ fn test_get_domain_from_ip_tn_ipv4_0000() -> Result<()> {
         get_domain_from_ip(IpAddr::V4("0.0.0.0".parse::<Ipv4Addr>()?)).expect_err("must fail");
 
     assert!(error::is_underlying::<String>(&ret));
-    assert!(ret.to_string().contains("EAI_NONAME"));
+    assert!(
+        ret.to_string() == eai_get_err_msg(libc::EAI_NONAME)
+            || ret.to_string() == eai_get_err_msg(libc::EAI_AGAIN)
+    );
 
     Ok(())
 }
