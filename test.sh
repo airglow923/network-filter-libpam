@@ -7,9 +7,9 @@ declare FILE_OPT_IPV6="/proc/sys/net/ipv6/conf/all/disable_ipv6"
 declare VERBOSE=""
 declare ARGS=""
 
-args=$(getopt -a -o v --long verbose -- "$@")
+ARGS=$(getopt -a -o v --long verbose -- "$@")
 
-eval set -- ${args}
+eval set -- ${ARGS}
 
 while :; do
     case $1 in

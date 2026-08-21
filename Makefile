@@ -19,11 +19,11 @@ test: test-default
 .PHONY: test
 
 test-default:
-	cargo test --all $(VERBOSE) -- $(ARGS)
+	cargo test --all $(VERBOSE) $(ARGS)
 .PHONY: test-default
 
 test-all:
-	cargo test --all --all-features $(VERBOSE) -- $(ARGS)
+	cargo test --all --all-features $(VERBOSE) $(ARGS)
 .PHONY: test-all
 
 style:
