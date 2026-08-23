@@ -17,9 +17,8 @@ macro_rules! debug_time {
                 );
 
                 ret
-            }
-
-            false => $($arg)*
+            },
+            false => $($arg)*,
         }
 
     }}
