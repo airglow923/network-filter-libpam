@@ -1,6 +1,6 @@
 use std::ffi::c_int;
 
-use crate::ffi::pam::{PAM_IGNORE, PAM_SUCCESS, pam_handle_t, pam_module};
+use crate::ffi::pam::{PAM_IGNORE, PAM_SUCCESS, pam_module, pamh_t};
 use crate::ffi::types::argv_t;
 use crate::log::log_unimplemented_pam_function;
 
@@ -28,7 +28,7 @@ pub mod pattern;
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_authenticate(
-    pamh: *mut pam_handle_t,
+    pamh: pamh_t,
     flags: c_int,
     argc: c_int,
     argv: argv_t,
@@ -41,7 +41,7 @@ pub unsafe extern "C" fn pam_sm_authenticate(
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_setcred(
-    _pamh: *mut pam_handle_t,
+    _pamh: pamh_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
@@ -54,7 +54,7 @@ pub unsafe extern "C" fn pam_sm_setcred(
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_acct_mgmt(
-    pamh: *mut pam_handle_t,
+    pamh: pamh_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_open_session(
-    pamh: *mut pam_handle_t,
+    pamh: pamh_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
@@ -82,7 +82,7 @@ pub unsafe extern "C" fn pam_sm_open_session(
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_close_session(
-    pamh: *mut pam_handle_t,
+    pamh: pamh_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
@@ -96,7 +96,7 @@ pub unsafe extern "C" fn pam_sm_close_session(
 /// * `pamh` must be a valid handle from `pam_start`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pam_sm_chauthtok(
-    pamh: *mut pam_handle_t,
+    pamh: pamh_t,
     _flags: c_int,
     _argc: c_int,
     _argv: argv_t,
